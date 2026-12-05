@@ -1,0 +1,45 @@
+Rillpay | First installation on cPanel
+
+This archive includes production PHP dependencies and compiled Vue assets. Use a fresh MySQL 8 database and an unused subdomain, such as pay.example.com. This package runs the test or preview deployment. The live pilot is disabled.
+
+1. Check hosting
+Enable PHP 8.4.1 or newer in the 8.x series, with Laravel's PHP extensions and pdo_mysql, for the web domain and the command line. Check "php -v" in Terminal. If its version differs from the web domain, ask the host for the absolute path to the matching PHP CLI and use that binary for Artisan and cron. PHP must be able to write to rillpay/storage and rillpay/bootstrap/cache.
+
+2. Upload
+In File Manager, go to the account home (one level above public_html). Upload Rillpay-cPanel-Upload.zip there and use Extract. For the first installation the target directories rillpay and public_html/rillpay-web should be unused. The archive creates:
+  ~/rillpay                    private application, configuration, dependencies and guides
+  ~/public_html/rillpay-web    public website, assets and front controller
+Leave the folders in these locations. In File Manager Settings, enable Show Hidden Files to see .env.example and .htaccess.
+
+3. Domain
+In Domains, create or manage the payment subdomain. Give it its own document root public_html/rillpay-web, separate from the main site's document root. Point the payment subdomain's DNS to the cPanel host and enable a valid HTTPS certificate. If your plan fixes the document root, ask the host to map the subdomain to this directory. These instructions assume the two paths shown above.
+
+4. Database and environment
+In Database Wizard, create a new database and database user. Grant this user all privileges on that single database. Save the full (usually prefixed) names and password.
+In File Manager, copy ~/rillpay/.env.example to ~/rillpay/.env and edit it. Set APP_URL to the full HTTPS origin. Enter DB_HOST from the host, DB_DATABASE, DB_USERNAME and DB_PASSWORD. Quote the password if needed for dotenv. Keep APP_ENV=production, APP_DEBUG=false and RILLPAY_PILOT_ENABLED=false. Leave APP_KEY blank until the next step. Keep credentials in the private directory.
+
+5. First installation commands
+Run from cPanel Terminal or SSH. Substitute your actual administrator email.
+  cd ~/rillpay
+  php -v
+  php artisan key:generate --force
+  php artisan migrate --force
+  php artisan config:cache
+  php artisan platform:create-admin owner@example.com
+The administrator command prompts for a password privately. Generate the application key once for a fresh installation. Preserve the key and database on later uploads. No Composer, npm, Docker or php artisan serve is needed on this host.
+
+6. Scheduler
+In Terminal, run "which php" and confirm that exact binary's version. Set a cPanel Cron Job to Once Per Minute. In Command, put:
+  /FULL/PATH/TO/php /home/CPANELUSER/rillpay/artisan schedule:run
+Replace the PHP binary and home path with the real paths on your host. In the cron form, enter the time fields separately; do not put the five stars in the Command field. The scheduler checks payments and notification retries. Check "php artisan schedule:list". When the scheduler has run, use "php artisan gateway:health" to check the workers.
+
+7. Verify
+Open your HTTPS domain, then /up, /admin/login and /payment-methods. Register a merchant, create a preview invoice and open the resulting hosted link while signed out on a phone. A preview invoice displays its test notice. Hosting by itself does not activate payments. See /docs/crypto-checkout for sandbox setup. Configure live checkout only after pilot approval.
+
+If PHP shows a server error, check ~/rillpay/storage/logs/laravel.log, the selected PHP version, extensions, .env and private directory ownership. If only the homepage works, verify public_html/rillpay-web/.htaccess was extracted and the host supports Apache rewrite rules. If the domain document root or one-minute cron is locked, your hosting support can set it. If cPanel Terminal is unavailable, the host can run the exact commands in sections 5 and 6 via SSH.
+
+cPanel File Manager: https://docs.cpanel.net/cpanel/files/file-manager/
+cPanel Domains: https://docs.cpanel.net/cpanel/domains/domains/
+Database Wizard: https://docs.cpanel.net/cpanel/databases/database-wizard/
+Cron Jobs: https://docs.cpanel.net/cpanel/advanced/cron-jobs/
+Laravel deployment: https://laravel.com/docs/13.x/deployment
