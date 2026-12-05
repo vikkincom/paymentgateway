@@ -1,0 +1,23 @@
+{
+  "resources/brand/manrope.ttf": {
+    "file": "assets/manrope-DIRNzeTG.ttf",
+    "src": "resources/brand/manrope.ttf"
+  },
+  "resources/brand/network-globe.webp": {
+    "file": "assets/network-globe-O9oZTcCw.webp",
+    "src": "resources/brand/network-globe.webp"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-BhT9otXd.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "css": [
+      "assets/app-B4tBIYpj.css"
+    ],
+    "assets": [
+      "assets/network-globe-O9oZTcCw.webp",
+      "assets/manrope-DIRNzeTG.ttf"
+    ]
+  }
+}
